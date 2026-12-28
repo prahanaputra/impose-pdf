@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -95,7 +95,7 @@ footer{position:sticky;bottom:0;background:#fff}}
 <form id="f" autocomplete="off">
 <div class="scroll">
 <h1>Impose PDF</h1>
-<div class="file" id="file" hidden><div><b id="fname"></b><small id="finfo"></small></div><button type="button" class="btn" id="change">Ganti PDF</button></div>
+<div class="file" id="file" hidden><div><b id="fname"></b><small id="finfo"></small></div><button type="button" class="btn" id="change">Change PDF</button></div>
 <fieldset>
 <legend>Mode</legend>
 <div class="seg big"><label><input type="radio" name="mode" value="nup" checked><span>N-up</span></label><label><input type="radio" name="mode" value="step"><span>Step &amp; repeat</span></label></div>
@@ -103,30 +103,30 @@ footer{position:sticky;bottom:0;background:#fff}}
 </fieldset>
 <fieldset>
 <legend>Preset</legend>
-<div class="pre"><select id="plist" aria-label="Pilih preset"></select><button type="button" class="btn" id="pdel" disabled>Hapus</button></div>
-<div class="pre"><input type="text" id="pname" maxlength="60" placeholder="Nama preset baru" aria-label="Nama preset baru"><button type="button" class="btn" id="psave">Simpan</button></div>
+<div class="pre"><select id="plist" aria-label="Choose a preset"></select><button type="button" class="btn" id="pdel" disabled>Delete</button></div>
+<div class="pre"><input type="text" id="pname" maxlength="60" placeholder="New preset name" aria-label="New preset name"><button type="button" class="btn" id="psave">Save</button></div>
 <p class="hint" id="pmsg" role="status" hidden></p>
 </fieldset>
 <fieldset>
-<legend>Kertas</legend>
-<select id="paper" name="paper" aria-label="Ukuran kertas"><option value="310x475">A3 Plus (310 x 475 mm)</option><option value="297x420">A3 (297 x 420 mm)</option><option value="210x297">A4 (210 x 297 mm)</option><option value="custom">Custom</option></select>
-<div class="two" id="custom" hidden><label>Lebar<span class="unit" data-u="mm"><input type="number" step="any" name="pw" id="pw" value="325"></span></label><label>Tinggi<span class="unit" data-u="mm"><input type="number" step="any" name="ph" id="ph" value="485"></span></label></div>
+<legend>Paper</legend>
+<select id="paper" name="paper" aria-label="Paper size"><option value="310x475">A3 Plus (310 x 475 mm)</option><option value="297x420">A3 (297 x 420 mm)</option><option value="210x297">A4 (210 x 297 mm)</option><option value="custom">Custom</option></select>
+<div class="two" id="custom" hidden><label>Width<span class="unit" data-u="mm"><input type="number" step="any" name="pw" id="pw" value="325"></span></label><label>Height<span class="unit" data-u="mm"><input type="number" step="any" name="ph" id="ph" value="485"></span></label></div>
 <div class="seg" style="margin-top:10px"><label><input type="radio" name="orient" value="tall"><span>Tall</span></label><label><input type="radio" name="orient" value="wide"><span>Wide</span></label><label><input type="radio" name="orient" value="best" checked><span>Best fit</span></label></div>
 </fieldset>
 <fieldset>
-<legend>Jarak dan tanda potong</legend>
-<label class="row"><span>Jarak tepi</span><span class="unit" data-u="mm"><input type="number" step="any" name="edge" id="edge" value="5"></span></label>
-<p class="hint" id="gaphint" style="color:inherit;font-size:15px;margin-top:12px">Jarak antar item</p>
-<div class="two" role="group" aria-labelledby="gaphint" style="margin-top:4px"><label>Horizontal ↔<span class="unit" data-u="mm"><input type="number" step="any" name="gapx" id="gapx" value="0"></span></label><label>Vertikal ↕<span class="unit" data-u="mm"><input type="number" step="any" name="gapy" id="gapy" value="0"></span></label></div>
-<div class="two"><label class="check" style="color:inherit;display:flex;font-size:15px"><input type="checkbox" name="marks" id="marks" checked>Crop mark</label><label class="check" style="color:inherit;display:flex;font-size:15px"><input type="checkbox" name="frame" id="frame">Frame</label></div>
+<legend>Spacing and marks</legend>
+<label class="row"><span>Edge margin</span><span class="unit" data-u="mm"><input type="number" step="any" name="edge" id="edge" value="5"></span></label>
+<p class="hint" id="gaphint" style="color:inherit;font-size:15px;margin-top:12px">Space between items</p>
+<div class="two" role="group" aria-labelledby="gaphint" style="margin-top:4px"><label>Horizontal ↔<span class="unit" data-u="mm"><input type="number" step="any" name="gapx" id="gapx" value="0"></span></label><label>Vertical ↕<span class="unit" data-u="mm"><input type="number" step="any" name="gapy" id="gapy" value="0"></span></label></div>
+<div class="two"><label class="check" style="color:inherit;display:flex;font-size:15px"><input type="checkbox" name="marks" id="marks" checked>Crop marks</label><label class="check" style="color:inherit;display:flex;font-size:15px"><input type="checkbox" name="frame" id="frame">Frames</label></div>
 </fieldset>
 <fieldset>
-<legend>Susunan</legend>
-<label class="row"><span>Rotasi item</span><select name="rot" id="rot"><option value="auto">Otomatis</option><option value="0">Tidak diputar</option><option value="90">Putar 90°</option></select></label>
-<label class="row"><span>Skala</span><span class="unit" data-u="%"><input type="number" step="any" name="scale" id="scale" value="100"></span></label>
-<div class="two"><label>Maks. kolom<input type="number" step="1" name="mc" id="mc" value="0"></label><label>Maks. baris<input type="number" step="1" name="mr" id="mr" value="0"></label></div>
-<p class="hint">Isi 0 supaya jumlahnya dihitung otomatis.</p>
-<div class="row"><span>Posisi di lembar</span><div class="pos" id="pos"></div></div>
+<legend>Layout</legend>
+<label class="row"><span>Item rotation</span><select name="rot" id="rot"><option value="auto">Automatic</option><option value="0">Not rotated</option><option value="90">Rotate 90°</option></select></label>
+<label class="row"><span>Scale</span><span class="unit" data-u="%"><input type="number" step="any" name="scale" id="scale" value="100"></span></label>
+<div class="two"><label>Max. columns<input type="number" step="1" name="mc" id="mc" value="0"></label><label>Max. rows<input type="number" step="1" name="mr" id="mr" value="0"></label></div>
+<p class="hint">Enter 0 to fit as many as possible.</p>
+<div class="row"><span>Position on sheet</span><div class="pos" id="pos"></div></div>
 </fieldset>
 </div>
 <footer><div id="msg" role="status"></div><button id="go" disabled>Download PDF</button></footer>
@@ -134,8 +134,8 @@ footer{position:sticky;bottom:0;background:#fff}}
 <main>
 <dl id="facts"></dl>
 <div id="stage"><canvas id="view" hidden></canvas>
-<div id="drop"><div class="sheet"><h2>Taruh PDF di sini</h2><p>File diproses di komputer ini, tidak di-upload ke mana pun.</p><button type="button" class="pick" id="pick">Pilih PDF</button></div></div></div>
-<nav id="nav" hidden><button type="button" id="prev" aria-label="Lembar sebelumnya">‹</button><span id="where"></span><button type="button" id="next" aria-label="Lembar berikutnya">›</button></nav>
+<div id="drop"><div class="sheet"><h2>Drop a PDF here</h2><p>Your file is processed on this computer and never uploaded.</p><button type="button" class="pick" id="pick">Choose PDF</button></div></div></div>
+<nav id="nav" hidden><button type="button" id="prev" aria-label="Previous sheet">‹</button><span id="where"></span><button type="button" id="next" aria-label="Next sheet">›</button></nav>
 </main>
 <input type="file" id="inp" accept="application/pdf,.pdf" hidden>
 <script>/*PDFLIB*/</script>

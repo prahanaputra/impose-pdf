@@ -1,39 +1,39 @@
 # Impose PDF
 
-Aplikasi untuk menyusun halaman PDF ke lembar cetak. Semuanya ada dalam satu file HTML yang jalan offline di browser, dan PDF tidak di-upload ke mana pun.
+An app that arranges PDF pages on print sheets. Everything is in a single HTML file that runs offline in your browser, and your PDFs are never uploaded.
 
-## Cara pakai
+## How to use
 
-1. Download `impose-pdf.html`, lalu buka dengan klik dua kali.
-2. Taruh PDF di halaman aplikasi.
-3. Atur susunannya, lalu klik **Download PDF**.
+1. Download `impose-pdf.html` and double-click it to open it.
+2. Drop a PDF on the page.
+3. Set up the layout, then click **Download PDF**.
 
-Cetak hasilnya dengan skala 100% / Actual size supaya ukurannya tepat.
+Print the result at 100% / Actual size so the dimensions stay exact.
 
-## Fitur
+## Features
 
-- **N-up:** halaman 1, 2, 3 dan seterusnya mengisi lembar berurutan.
-- **Step & repeat:** satu halaman diulang sampai memenuhi satu lembar.
-- Kertas A3 Plus (310 x 475 mm), A3, A4, atau custom, dengan orientasi tall, wide, atau best fit.
-- Jarak tepi, serta jarak antar item horizontal dan vertikal.
-- Crop mark, frame, rotasi otomatis, skala, posisi, dan batas kolom atau baris.
-- Preset yang tersimpan di browser.
+- **N-up:** pages 1, 2, 3 and so on fill each sheet in order.
+- **Step & repeat:** each page is repeated to fill its own sheet.
+- A3 Plus (310 x 475 mm), A3, A4 or custom paper, in tall, wide or best-fit orientation.
+- Edge margin, plus separate horizontal and vertical space between items.
+- Crop marks, frames, automatic rotation, scale, position, and column or row limits.
+- Presets saved in your browser.
 
-## Batasan
+## Limitations
 
-- Dirancang untuk cetak satu sisi tanpa bleed, dengan ukuran halaman yang sama dalam satu PDF.
-- PDF yang dikunci password harus disimpan ulang dulu tanpa password.
-- Komentar dan isian form di PDF tidak ikut ke hasil.
+- Designed for single-sided printing without bleed, with every page in a PDF the same size.
+- Password-protected PDFs must first be saved again without the password.
+- Comments and form fields in the PDF do not appear in the output.
 
-## Mengubah aplikasinya
+## Making changes
 
-Ubah file di `src/`, lalu rakit ulang `impose-pdf.html`:
+Edit the files in `src/`, then rebuild `impose-pdf.html`:
 
 ```
 npm install
 npm run build
 ```
 
-## Library
+## Libraries
 
-[pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) menyusun PDF, dan [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) menampilkan preview. Keduanya sudah tertanam di `impose-pdf.html`.
+[pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) builds the PDF, and [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) renders the preview. Both are embedded in `impose-pdf.html`.

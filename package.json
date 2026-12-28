@@ -1,7 +1,7 @@
 {
   "name": "impose-pdf",
-  "version": "1.1.0",
-  "description": "Aplikasi impose PDF offline: N-up dan step & repeat",
+  "version": "1.2.0",
+  "description": "Offline PDF imposition app: N-up and step & repeat",
   "private": true,
   "scripts": { "build": "node build.js" },
   "devDependencies": { "pdf-lib": "1.17.1", "pdfjs-dist": "3.11.174" }

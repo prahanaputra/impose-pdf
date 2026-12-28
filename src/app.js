@@ -1,10 +1,10 @@
 'use strict';
-const MM = 72 / 25.4, TOL = 0.1;            // TOL: toleransi pembulatan ukuran PDF, mm
+const MM = 72 / 25.4, TOL = 0.1;            // TOL: tolerance for rounded PDF sizes, mm
 const MARK_OFF = 1, MARK_LEN = 3, HAIR = 0.25; // mm, mm, pt
 const $ = id => document.getElementById(id);
-const fmt = n => String(Math.round(n * 10) / 10).replace('.', ',');
+const fmt = n => String(Math.round(n * 10) / 10);
 
-/* ---------- Perhitungan susunan (semua dalam mm, titik nol di kiri atas) ---------- */
+/* ---------- Layout (all in mm, origin at top left) ---------- */
 function fit(space, size, gap, max) {
   const n = Math.max(0, Math.floor((space + gap + TOL) / (size + gap)));
   return max > 0 ? Math.min(n, max) : n;
@@ -57,7 +57,7 @@ const pageAt = (s, L, pages, sheet, i) => {
   return p < pages ? p : -1;
 };
 
-/* ---------- Membuat PDF hasil ---------- */
+/* ---------- Build the output PDF ---------- */
 function pageBox(p) {
   const norm = b => ({ l: Math.min(b.x, b.x + b.width), b: Math.min(b.y, b.y + b.height), r: Math.max(b.x, b.x + b.width), t: Math.max(b.y, b.y + b.height) });
   const m = norm(p.getMediaBox()), c = norm(p.getCropBox());
@@ -89,7 +89,7 @@ async function buildPdf(s, d) {
     });
     for (const [x1, y1, x2, y2] of L.marks) pg.drawLine({ start: { x: x1 * MM, y: Y(y1) }, end: { x: x2 * MM, y: Y(y2) }, thickness: HAIR, color: black });
   }
-  // Grup transparansi halaman ikut dibawa supaya warna transparansi CMYK tidak berubah.
+  // Keep the page transparency group so CMYK transparency colours do not change.
   await out.flush();
   for (const e of emb) {
     const g = e && e.embedder.page.get(PDFName.of('Group'));
@@ -97,19 +97,19 @@ async function buildPdf(s, d) {
   }
   return out.save();
 }
-// Halaman yang ukurannya beda ditaruh di tengah kotaknya.
+// Pages of a different size are centred in their cell.
 function place(L, p, c, k) {
   const w = (L.rot ? p.h : p.w) * k, h = (L.rot ? p.w : p.h) * k;
   return { x: c.x + (L.w - w) / 2, y: c.y + (L.h - h) / 2, w, h };
 }
 
-/* ---------- Pengaturan ---------- */
-$('pos').innerHTML = ['Kiri atas', 'Tengah atas', 'Kanan atas', 'Kiri tengah', 'Tengah', 'Kanan tengah', 'Kiri bawah', 'Tengah bawah', 'Kanan bawah']
+/* ---------- Settings ---------- */
+$('pos').innerHTML = ['Top left', 'Top center', 'Top right', 'Middle left', 'Center', 'Middle right', 'Bottom left', 'Bottom center', 'Bottom right']
   .map((t, i) => `<label title="${t}"><input type="radio" name="pos" value="${i}" aria-label="${t}"${i === 4 ? ' checked' : ''}><i></i></label>`).join('');
 const form = $('f'), KEYS = ['mode', 'paper', 'pw', 'ph', 'orient', 'edge', 'gapx', 'gapy', 'marks', 'frame', 'rot', 'scale', 'mc', 'mr', 'pos'];
 const getRaw = () => Object.fromEntries(KEYS.map(k => { const e = form.elements[k]; return [k, e.type === 'checkbox' ? e.checked : e.value]; }));
 function setRaw(v) {
-  // Preset versi lama hanya punya satu jarak antar item.
+  // Older presets have a single spacing value.
   if (v && 'gap' in v && !('gapx' in v)) v = { ...v, gapx: v.gap, gapy: v.gap };
   for (const k of KEYS) if (v && k in v) {
     const e = form.elements[k], old = e.value;
@@ -135,32 +135,32 @@ const store = {
 
 /* ---------- Preset ---------- */
 function listPresets(sel = '') {
-  const p = store.get('presets', {}), names = Object.keys(p).sort((a, b) => a.localeCompare(b, 'id'));
-  $('plist').replaceChildren(new Option(names.length ? 'Pilih preset' : 'Belum ada preset', ''), ...names.map(n => new Option(n, n)));
+  const p = store.get('presets', {}), names = Object.keys(p).sort((a, b) => a.localeCompare(b));
+  $('plist').replaceChildren(new Option(names.length ? 'Choose a preset' : 'No presets yet', ''), ...names.map(n => new Option(n, n)));
   $('plist').value = sel; $('pdel').disabled = !sel;
 }
 function presetNote(t) { $('pmsg').textContent = t; $('pmsg').hidden = !t; }
 function savePreset() {
   const n = $('pname').value.trim() || $('plist').value;
-  if (!n) { presetNote('Isi nama presetnya dulu.'); $('pname').focus(); return; }
+  if (!n) { presetNote('Enter a preset name first.'); $('pname').focus(); return; }
   const p = store.get('presets', {}), had = Object.hasOwn(p, n);
   p[n] = getRaw();
-  if (!store.set('presets', p)) { presetNote('Browser ini tidak mengizinkan penyimpanan, jadi preset tidak tersimpan.'); return; }
-  $('pname').value = ''; listPresets(n); presetNote(`Preset "${n}" ${had ? 'diperbarui' : 'tersimpan'}.`);
+  if (!store.set('presets', p)) { presetNote('This browser does not allow storage, so the preset was not saved.'); return; }
+  $('pname').value = ''; listPresets(n); presetNote(`Preset "${n}" ${had ? 'updated' : 'saved'}.`);
 }
 $('psave').onclick = savePreset;
 $('pname').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); savePreset(); } };
 $('plist').onchange = () => {
   const n = $('plist').value, p = store.get('presets', {})[n];
   $('pdel').disabled = !n;
-  if (p) { setRaw(p); presetNote(`Preset "${n}" dipakai.`); update(); }
+  if (p) { setRaw(p); presetNote(`Preset "${n}" applied.`); update(); }
 };
 $('pdel').onclick = () => {
   const n = $('plist').value, p = store.get('presets', {});
-  delete p[n]; store.set('presets', p); listPresets(); presetNote(`Preset "${n}" dihapus.`);
+  delete p[n]; store.set('presets', p); listPresets(); presetNote(`Preset "${n}" deleted.`);
 };
 
-/* ---------- Membuka PDF ---------- */
+/* ---------- Open a PDF ---------- */
 let D = null, S, L, sheet = 0, loading = 0, busy = false, fail = '';
 const lib = window.pdfjsLib;
 let workerReady = false;
@@ -174,22 +174,22 @@ function startWorker() {
 async function open(file) {
   if (!file || busy) return;
   const id = ++loading;
-  fail = ''; say([['', `Membuka ${file.name}…`]]); $('go').disabled = true;
+  fail = ''; say([['', `Opening ${file.name}…`]]); $('go').disabled = true;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     let doc;
     try { doc = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false }); }
-    catch (e) { throw /encrypt/i.test(e.message) ? 'PDF ini dikunci. Simpan ulang tanpa password, lalu buka lagi.' : 'File ini tidak bisa dibaca sebagai PDF.'; }
+    catch (e) { throw /encrypt/i.test(e.message) ? 'This PDF is locked. Save it again without a password, then reopen it.' : 'This file could not be read as a PDF.'; }
     const N = PDFLib.PDFName.of;
     const src = doc.getPages();
-    if (!src.length) throw 'PDF ini tidak punya halaman.';
+    if (!src.length) throw 'This PDF has no pages.';
     const pages = src.map(p => ({ ...pageBox(p), blank: !p.node.Contents() }));
     const notes = [];
     const odd = pages.findIndex(p => Math.abs(p.w - pages[0].w) > 0.5 || Math.abs(p.h - pages[0].h) > 0.5);
-    if (odd > 0) notes.push(`Ukuran halaman ${odd + 1} berbeda dari halaman 1. Susunan mengikuti ukuran halaman 1.`);
+    if (odd > 0) notes.push(`Page ${odd + 1} is a different size from page 1. The layout uses the size of page 1.`);
     if (src.some(p => { const a = p.node.Annots(); return a && a.asArray().some(r => { const o = doc.context.lookup(r); return o && o.get && String(o.get(N('Subtype'))) !== '/Link'; }); }))
-      notes.push('PDF ini punya komentar atau isian form. Bagian itu tidak ikut ke hasil.');
-    if (doc.catalog.get(N('OCProperties'))) notes.push('PDF ini punya layer. Layer yang disembunyikan bisa ikut tercetak, jadi cek hasilnya.');
+      notes.push('This PDF has comments or form fields. They will not appear in the output.');
+    if (doc.catalog.get(N('OCProperties'))) notes.push('This PDF has layers. Hidden layers may print, so check the output.');
     startWorker();
     const view = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
     if (id !== loading) { view.destroy(); return; }
@@ -197,10 +197,10 @@ async function open(file) {
     D = { name: file.name, doc, pages, notes, view, cache: new Map() };
     sheet = 0;
     $('file').hidden = false; $('fname').textContent = $('fname').title = file.name;
-    $('finfo').textContent = `${pages.length} halaman, ${fmt(pages[0].w)} x ${fmt(pages[0].h)} mm`;
+    $('finfo').textContent = `${pages.length} ${pages.length === 1 ? 'page' : 'pages'}, ${fmt(pages[0].w)} x ${fmt(pages[0].h)} mm`;
   } catch (e) {
     if (id !== loading) return;
-    fail = typeof e === 'string' ? e : 'PDF ini gagal dibuka.'; console.error(e);
+    fail = typeof e === 'string' ? e : 'This PDF could not be opened.'; console.error(e);
   }
   update();
 }
@@ -210,7 +210,7 @@ addEventListener('dragover', e => { e.preventDefault(); document.body.classList.
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); open(e.dataTransfer.files[0]); });
 
-/* ---------- Tampilan ---------- */
+/* ---------- Display ---------- */
 function say(list) {
   $('msg').replaceChildren(...list.map(([c, t]) => { const p = document.createElement('p'); p.className = c; p.textContent = t; return p; }));
 }
@@ -220,21 +220,21 @@ function facts(list) {
 function update() {
   S = settings(); store.set('last', getRaw());
   $('custom').hidden = S.paper !== 'custom';
-  $('modehint').textContent = S.mode === 'nup' ? 'Halaman 1, 2, 3 dan seterusnya mengisi lembar berurutan.' : 'Satu halaman diulang sampai memenuhi satu lembar.';
+  $('modehint').textContent = S.mode === 'nup' ? 'Pages 1, 2, 3 and so on fill each sheet in order.' : 'Each page is repeated to fill its own sheet.';
   const m = fail ? [['bad', fail]] : [];
   L = D && !S.bad ? layout(S, D.pages[0]) : null;
   const ok = !!(L && L.n), total = ok ? sheetCount(S, L, D.pages.length) : 0;
-  if (S.bad) m.push(['bad', 'Ada angka yang belum benar. Cek kotak yang berwarna merah.']);
-  else if (L && !L.n) m.push(['bad', `Item ${fmt(L.w)} x ${fmt(L.h)} mm tidak muat di kertas ini. Kecilkan skala atau jarak tepi, atau pilih kertas yang lebih besar.`]);
-  if (ok && L.marksCut) m.push(['', 'Sebagian crop mark tidak dicetak karena susunannya terlalu mepet ke tepi kertas. Perlu ruang minimal 2 mm.']);
+  if (S.bad) m.push(['bad', 'Some values are not valid. Check the fields marked in red.']);
+  else if (L && !L.n) m.push(['bad', `Item ${fmt(L.w)} x ${fmt(L.h)} mm does not fit on this paper. Reduce the scale or edge margin, or choose larger paper.`]);
+  if (ok && L.marksCut) m.push(['', 'Some crop marks are left out because the layout is too close to the paper edge. They need at least 2 mm.']);
   if (D) for (const n of D.notes) m.push(['', n]);
   say(m);
-  facts(ok ? [['Kolom', L.cols], ['Baris', L.rows], ['Isi per lembar', L.n], ['Jumlah lembar', total], ['Kertas', L.orient === 'tall' ? 'Tall' : 'Wide'], ['Item', L.rot ? 'Diputar 90°' : 'Tidak diputar']]
-    : [[D ? 'Belum ada susunan' : 'Belum ada PDF', '']]);
+  facts(ok ? [['Columns', L.cols], ['Rows', L.rows], ['Items per sheet', L.n], ['Sheets', total], ['Paper', L.orient === 'tall' ? 'Tall' : 'Wide'], ['Items', L.rot ? 'Rotated 90°' : 'Not rotated']]
+    : [[D ? 'No layout yet' : 'No PDF yet', '']]);
   sheet = Math.max(0, Math.min(sheet, total - 1));
   $('go').disabled = !ok || busy;
   $('drop').hidden = !!D; $('view').hidden = !ok; $('nav').hidden = !ok;
-  $('where').textContent = `Lembar ${sheet + 1} dari ${total}`;
+  $('where').textContent = `Sheet ${sheet + 1} of ${total}`;
   $('prev').disabled = sheet <= 0; $('next').disabled = sheet >= total - 1;
   draw();
 }
@@ -245,7 +245,7 @@ async function bitmap(d, n, scale) {
   const p = await d.view.getPage(n + 1), base = p.getViewport({ scale: 1 });
   const vp = p.getViewport({ scale: Math.min(scale, 4000 / Math.max(base.width, base.height)) });
   const c = document.createElement('canvas');
-  c.width = Math.max(1, Math.floor(vp.width)); c.height = Math.max(1, Math.floor(vp.height)); // dibulatkan ke bawah supaya tepinya tidak putih
+  c.width = Math.max(1, Math.floor(vp.width)); c.height = Math.max(1, Math.floor(vp.height)); // rounded down so the edges are not white
   await p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
   d.cache.delete(n); d.cache.set(n, { c, scale });
   if (d.cache.size > 60) d.cache.delete(d.cache.keys().next().value);
@@ -270,7 +270,7 @@ async function draw() {
     const n = pageAt(s, l, d.pages.length, sh, i);
     if (n < 0) return;
     const m = place(l, d.pages[n], c, k), x = Math.round(m.x * q), y = Math.round(m.y * q);
-    const r = { x, y, w: Math.round((m.x + m.w) * q) - x, h: Math.round((m.y + m.h) * q) - y }; // piksel bulat, tanpa celah
+    const r = { x, y, w: Math.round((m.x + m.w) * q) - x, h: Math.round((m.y + m.h) * q) - y }; // whole pixels, no gaps
     g.fillStyle = '#eef1f0'; g.fillRect(r.x, r.y, r.w, r.h);
     (jobs.get(n) || jobs.set(n, []).get(n)).push(r);
   });
@@ -283,7 +283,7 @@ async function draw() {
       if (l.rot) { g.translate(r.x + r.w, r.y); g.rotate(Math.PI / 2); g.drawImage(b, 0, 0, r.h, r.w); }
       else g.drawImage(b, r.x, r.y, r.w, r.h);
       g.restore();
-      // Garis tipis pembatas hanya di preview, kecuali Frame aktif.
+      // The thin outline is preview only, unless Frames is on.
       g.strokeStyle = s.frame ? '#000' : '#00000026'; g.strokeRect(r.x, r.y, r.w, r.h);
     }
   }
@@ -299,7 +299,7 @@ form.addEventListener('input', e => {
 form.onsubmit = async e => {
   e.preventDefault();
   if ($('go').disabled) return;
-  busy = true; $('go').disabled = true; $('go').textContent = 'Menyusun PDF…';
+  busy = true; $('go').disabled = true; $('go').textContent = 'Building PDF…';
   await new Promise(r => setTimeout(r, 30));
   fail = '';
   try {
@@ -307,7 +307,7 @@ form.onsubmit = async e => {
     const a = document.createElement('a');
     a.href = url; a.download = D.name.replace(/\.pdf$/i, '') + (S.mode === 'nup' ? ' - n-up.pdf' : ' - step repeat.pdf');
     a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } catch (x) { console.error(x); fail = 'PDF hasil gagal dibuat. Coba simpan ulang PDF aslinya, lalu buka lagi.'; }
+  } catch (x) { console.error(x); fail = 'The output PDF could not be created. Save the original PDF again, then reopen it.'; }
   busy = false; $('go').textContent = 'Download PDF'; update();
 };
 const watchSize = new ResizeObserver(() => draw());
