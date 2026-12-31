@@ -1,0 +1,24 @@
+name: impose-pdf
+services:
+  impose-pdf:
+    image: nginx:stable-alpine
+    container_name: impose-pdf
+    restart: unless-stopped
+    ports:
+      - target: 80
+        published: "8787"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/impose-pdf
+        target: /usr/share/nginx/html
+        read_only: true
+x-casaos:
+  main: impose-pdf
+  scheme: http
+  port_map: "8787"
+  index: /impose-pdf.html
+  category: Utilities
+  icon: https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/pdfding.png
+  title:
+    en_US: Impose PDF

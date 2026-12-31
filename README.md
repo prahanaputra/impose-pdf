@@ -25,6 +25,17 @@ Print the result at 100% / Actual size so the dimensions stay exact.
 - Password-protected PDFs must first be saved again without the password.
 - Comments and form fields in the PDF do not appear in the output.
 
+## Run on ZimaOS
+
+This serves the app on your local network. PDFs are still processed in the browser.
+
+1. In ZimaOS Files, create a folder named `impose-pdf` inside `AppData` and put `impose-pdf.html` in it.
+2. On the dashboard, choose **+** > **Install a customized app** > **Import** > **Docker Compose**.
+3. Paste [`zimaos/docker-compose.yml`](zimaos/docker-compose.yml), click **Submit**, then **Install**.
+4. Open `http://<ZimaOS address>:8787/impose-pdf.html` from any device on the same network.
+
+There is no login, so do not forward port 8787 on your router. To update the app, replace the file in the folder and refresh the page.
+
 ## Making changes
 
 Edit the files in `src/`, then rebuild `impose-pdf.html`:
